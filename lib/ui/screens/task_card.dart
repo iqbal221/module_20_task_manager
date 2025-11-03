@@ -1,7 +1,10 @@
+import 'package:assignment_taskmanager_module_20/data/controllers/delete_task_controller.dart';
 import 'package:assignment_taskmanager_module_20/data/controllers/task_manager_inheritedwidget.dart';
+import 'package:assignment_taskmanager_module_20/data/controllers/update_task_controller.dart';
 import 'package:assignment_taskmanager_module_20/data/models/task_model.dart';
 import 'package:assignment_taskmanager_module_20/ui/widgets/snack_bar_message.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class TaskCard extends StatefulWidget {
   const TaskCard({
@@ -18,9 +21,6 @@ class TaskCard extends StatefulWidget {
 }
 
 class _TaskCardState extends State<TaskCard> {
-  bool _changeStatusInProgress = false;
-  bool _deleteStatusInProgress = false;
-
   @override
   Widget build(BuildContext context) {
     return ListTile(
@@ -55,13 +55,9 @@ class _TaskCardState extends State<TaskCard> {
                 onPressed: _deleteStatus,
                 icon: Icon(Icons.delete, color: Colors.red),
               ),
-              Visibility(
-                visible: _changeStatusInProgress == false,
-                replacement: Center(child: CircularProgressIndicator()),
-                child: IconButton(
-                  onPressed: _showChangeStatusDialog,
-                  icon: Icon(Icons.edit, color: Colors.green),
-                ),
+              IconButton(
+                onPressed: _showChangeStatusDialog,
+                icon: Icon(Icons.edit, color: Colors.green),
               ),
             ],
           ),
@@ -124,41 +120,38 @@ class _TaskCardState extends State<TaskCard> {
   }
 
   Future<void> _changeStatus(String status) async {
-    final updateTaskController = TaskManagerInheritedwidget.of(
-      context,
-    )!.updateTaskController;
-
     if (status == widget.taskModel.status) {
       return;
     }
 
     Navigator.pop(context);
 
-    final bool isSuccess = await updateTaskController.updateTask(
-      widget.taskModel.id,
-      status,
-    );
+    final bool isSuccess = await context
+        .read<UpdateTaskController>()
+        .updateTask(widget.taskModel.id, status);
 
     if (isSuccess) {
       widget.refreshParent();
     } else {
-      showSnackBarMessage(context, updateTaskController.errorMessage!);
+      showSnackBarMessage(
+        context,
+        context.read<UpdateTaskController>().errorMessage!,
+      );
     }
   }
 
   Future<void> _deleteStatus() async {
-    final deleteTaskController = TaskManagerInheritedwidget.of(
-      context,
-    )!.deleteTaskController;
-
-    final bool isSuccess = await deleteTaskController.deleteTask(
-      widget.taskModel.id,
-    );
+    final bool isSuccess = await context
+        .read<DeleteTaskController>()
+        .deleteTask(widget.taskModel.id);
 
     if (isSuccess) {
       widget.refreshParent();
     } else {
-      showSnackBarMessage(context, deleteTaskController.errorMessage!);
+      showSnackBarMessage(
+        context,
+        context.read<DeleteTaskController>().errorMessage!,
+      );
     }
   }
 }

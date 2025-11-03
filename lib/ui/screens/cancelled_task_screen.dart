@@ -1,7 +1,7 @@
 import 'package:assignment_taskmanager_module_20/data/controllers/cancelled_task_controller.dart';
-import 'package:assignment_taskmanager_module_20/data/controllers/task_manager_inheritedwidget.dart';
 import 'package:assignment_taskmanager_module_20/ui/screens/task_card.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class CancelledTaskScreen extends StatefulWidget {
   const CancelledTaskScreen({super.key});
@@ -11,22 +11,15 @@ class CancelledTaskScreen extends StatefulWidget {
 }
 
 class _CancelledTaskScreenState extends State<CancelledTaskScreen> {
-  late CancelledTaskController cancelledTaskController;
-  bool _initialized = false;
-
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
+  void initState() {
+    super.initState();
 
-    // Avoid reinitializing when widget rebuilds
-    if (!_initialized) {
-      cancelledTaskController = TaskManagerInheritedwidget.of(
-        context,
-      )!.cancelledTaskController;
-
-      cancelledTaskController.getCancelledTaskList();
-      _initialized = true;
-    }
+    // Fetch data as soon as the dashboard opens
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final taskController = context.read<CancelledTaskController>();
+      taskController.getCancelledTaskList();
+    });
   }
 
   @override
@@ -37,9 +30,8 @@ class _CancelledTaskScreenState extends State<CancelledTaskScreen> {
         child: Column(
           children: [
             Expanded(
-              child: ListenableBuilder(
-                listenable: cancelledTaskController,
-                builder: (context, child) {
+              child: Consumer<CancelledTaskController>(
+                builder: (context, cancelledTaskController, child) {
                   return Visibility(
                     visible:
                         cancelledTaskController.cancelledTaskInProgress ==
@@ -53,7 +45,9 @@ class _CancelledTaskScreenState extends State<CancelledTaskScreen> {
                           taskModel:
                               cancelledTaskController.cancelledTaskList[index],
                           refreshParent: () {
-                            cancelledTaskController.getCancelledTaskList();
+                            context
+                                .read<CancelledTaskController>()
+                                .getCancelledTaskList();
                           },
                         );
                       },

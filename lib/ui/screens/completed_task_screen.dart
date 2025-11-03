@@ -2,6 +2,7 @@ import 'package:assignment_taskmanager_module_20/data/controllers/completed_task
 import 'package:assignment_taskmanager_module_20/data/controllers/task_manager_inheritedwidget.dart';
 import 'package:assignment_taskmanager_module_20/ui/screens/task_card.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class CompletedTaskScreen extends StatefulWidget {
   const CompletedTaskScreen({super.key});
@@ -11,39 +12,27 @@ class CompletedTaskScreen extends StatefulWidget {
 }
 
 class _CompletedTaskScreenState extends State<CompletedTaskScreen> {
-  late CompletedTaskController completedTaskController;
-  bool _initialized = false;
-
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
+  void initState() {
+    super.initState();
 
-    // Avoid reinitializing when widget rebuilds
-    if (!_initialized) {
-      completedTaskController = TaskManagerInheritedwidget.of(
-        context,
-      )!.completedTaskController;
-
-      completedTaskController.getCompletedTaskList();
-      _initialized = true;
-    }
+    // Fetch data as soon as the dashboard opens
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final taskController = context.read<CompletedTaskController>();
+      taskController.getCompletedTaskList();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    completedTaskController = TaskManagerInheritedwidget.of(
-      context,
-    )!.completedTaskController;
-
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Column(
           children: [
             Expanded(
-              child: ListenableBuilder(
-                listenable: completedTaskController,
-                builder: (context, child) {
+              child: Consumer<CompletedTaskController>(
+                builder: (context, completedTaskController, child) {
                   return Visibility(
                     visible:
                         completedTaskController.completedTaskInProgress ==

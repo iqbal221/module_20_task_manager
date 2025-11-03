@@ -5,6 +5,7 @@ import 'package:assignment_taskmanager_module_20/ui/utils/asset_paths.dart';
 import 'package:assignment_taskmanager_module_20/ui/widgets/screen_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:provider/provider.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -44,7 +45,7 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: ScreenBackground(
-        child: Center(child: SvgPicture.asset(AssetPaths.logodSvg, height: 40)),
+        child: Center(child: SvgPicture.asset(AssetPaths.logodSvg, height: 80)),
       ),
     );
   }

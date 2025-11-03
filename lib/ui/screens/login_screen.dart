@@ -1,3 +1,4 @@
+import 'package:assignment_taskmanager_module_20/data/controllers/login_controller.dart';
 import 'package:assignment_taskmanager_module_20/data/controllers/task_manager_inheritedwidget.dart';
 import 'package:assignment_taskmanager_module_20/ui/screens/forget_password_otp_veirfy.dart';
 import 'package:assignment_taskmanager_module_20/ui/screens/main_nav_bar.dart';
@@ -7,6 +8,7 @@ import 'package:assignment_taskmanager_module_20/ui/widgets/snack_bar_message.da
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -26,9 +28,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final loginController = TaskManagerInheritedwidget.of(
-      context,
-    )!.loginController;
+    // final loginController = TaskManagerInheritedwidget.of(
+    //   context,
+    // )!.loginController;
 
     return Scaffold(
       body: ScreenBackground(
@@ -71,9 +73,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  ListenableBuilder(
-                    listenable: loginController,
-                    builder: (context, child) {
+                  Consumer<LoginController>(
+                    builder: (context, loginController, child) {
                       return Visibility(
                         visible: loginController.logInProgress == false,
                         replacement: Center(child: CircularProgressIndicator()),
@@ -145,11 +146,15 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _login() async {
-    final loginController = TaskManagerInheritedwidget.of(
-      context,
-    )!.loginController;
+    // final loginController = TaskManagerInheritedwidget.of(
+    //   context,
+    // )!.loginController;
 
-    final bool isSuccess = await loginController.login(
+    // final bool isSuccess = await loginController.login(
+    //   _emailTEController.text.trim(),
+    //   _passwordTEController.text,
+    // );
+    final bool isSuccess = await context.read<LoginController>().login(
       _emailTEController.text.trim(),
       _passwordTEController.text,
     );
@@ -161,7 +166,10 @@ class _LoginScreenState extends State<LoginScreen> {
         (predicate) => false,
       );
     } else {
-      showSnackBarMessage(context, loginController.errorMessage!);
+      showSnackBarMessage(
+        context,
+        context.read<LoginController>().errorMessage!,
+      );
     }
   }
 

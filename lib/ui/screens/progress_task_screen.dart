@@ -1,7 +1,7 @@
 import 'package:assignment_taskmanager_module_20/data/controllers/progress_task_controller.dart';
-import 'package:assignment_taskmanager_module_20/data/controllers/task_manager_inheritedwidget.dart';
 import 'package:assignment_taskmanager_module_20/ui/screens/task_card.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class ProgressTaskScreen extends StatefulWidget {
   const ProgressTaskScreen({super.key});
@@ -11,22 +11,15 @@ class ProgressTaskScreen extends StatefulWidget {
 }
 
 class _ProgressTaskScreenState extends State<ProgressTaskScreen> {
-  late ProgressTaskController progressTaskController;
-  bool _initialized = false;
-
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
+  void initState() {
+    super.initState();
 
-    // Avoid reinitializing when widget rebuilds
-    if (!_initialized) {
-      progressTaskController = TaskManagerInheritedwidget.of(
-        context,
-      )!.progressTaskController;
-
-      progressTaskController.getProgressTaskList();
-      _initialized = true;
-    }
+    // Fetch data as soon as the dashboard opens
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final taskController = context.read<ProgressTaskController>();
+      taskController.getProgressTaskList();
+    });
   }
 
   @override
@@ -37,9 +30,8 @@ class _ProgressTaskScreenState extends State<ProgressTaskScreen> {
         child: Column(
           children: [
             Expanded(
-              child: ListenableBuilder(
-                listenable: progressTaskController,
-                builder: (context, child) {
+              child: Consumer<ProgressTaskController>(
+                builder: (context, progressTaskController, child) {
                   return Visibility(
                     visible:
                         progressTaskController.progressTaskInProgress == false,
@@ -51,7 +43,9 @@ class _ProgressTaskScreenState extends State<ProgressTaskScreen> {
                           taskModel:
                               progressTaskController.progressTaskList[index],
                           refreshParent: () {
-                            progressTaskController.getProgressTaskList();
+                            context
+                                .read<ProgressTaskController>()
+                                .getProgressTaskList();
                           },
                         );
                       },

@@ -1,10 +1,11 @@
+import 'package:assignment_taskmanager_module_20/data/controllers/add_new_task_controller.dart';
+import 'package:assignment_taskmanager_module_20/data/controllers/auth_controller.dart';
 import 'package:assignment_taskmanager_module_20/data/controllers/cancelled_task_controller.dart';
 import 'package:assignment_taskmanager_module_20/data/controllers/completed_task_controller.dart';
 import 'package:assignment_taskmanager_module_20/data/controllers/delete_task_controller.dart';
 import 'package:assignment_taskmanager_module_20/data/controllers/login_controller.dart';
 import 'package:assignment_taskmanager_module_20/data/controllers/new_task_controller.dart';
 import 'package:assignment_taskmanager_module_20/data/controllers/progress_task_controller.dart';
-import 'package:assignment_taskmanager_module_20/data/controllers/task_manager_inheritedwidget.dart';
 import 'package:assignment_taskmanager_module_20/data/controllers/update_profile_controller.dart';
 import 'package:assignment_taskmanager_module_20/data/controllers/update_task_controller.dart';
 import 'package:assignment_taskmanager_module_20/ui/screens/dashboard_screen.dart';
@@ -14,6 +15,7 @@ import 'package:assignment_taskmanager_module_20/ui/screens/signup_screen.dart';
 import 'package:assignment_taskmanager_module_20/ui/screens/splash_screen.dart';
 import 'package:assignment_taskmanager_module_20/ui/screens/update_profile_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class TaskManager extends StatelessWidget {
   const TaskManager({super.key});
@@ -22,15 +24,18 @@ class TaskManager extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TaskManagerInheritedwidget(
-      loginController: LoginController(),
-      newTaskController: NewTaskController(),
-      progressTaskController: ProgressTaskController(),
-      cancelledTaskController: CancelledTaskController(),
-      completedTaskController: CompletedTaskController(),
-      deleteTaskController: DeleteTaskController(),
-      updateTaskController: UpdateTaskController(),
-      updateProfileController: UpdateProfileController(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => CancelledTaskController()),
+        ChangeNotifierProvider(create: (_) => CompletedTaskController()),
+        ChangeNotifierProvider(create: (_) => DeleteTaskController()),
+        ChangeNotifierProvider(create: (_) => LoginController()),
+        ChangeNotifierProvider(create: (_) => NewTaskController()),
+        ChangeNotifierProvider(create: (_) => ProgressTaskController()),
+        ChangeNotifierProvider(create: (_) => UpdateProfileController()),
+        ChangeNotifierProvider(create: (_) => UpdateTaskController()),
+        ChangeNotifierProvider(create: (_) => AddNewTaskController()),
+      ],
 
       child: MaterialApp(
         navigatorKey: navigator,

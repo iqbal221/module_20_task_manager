@@ -1,3 +1,5 @@
+import 'package:assignment_taskmanager_module_20/data/controllers/add_new_task_controller.dart';
+import 'package:assignment_taskmanager_module_20/data/controllers/new_task_controller.dart';
 import 'package:assignment_taskmanager_module_20/data/controllers/task_manager_inheritedwidget.dart';
 import 'package:assignment_taskmanager_module_20/data/services/api_caller.dart';
 import 'package:assignment_taskmanager_module_20/data/utils/urls.dart';
@@ -5,6 +7,7 @@ import 'package:assignment_taskmanager_module_20/ui/widgets/app_bar.dart';
 import 'package:assignment_taskmanager_module_20/ui/widgets/screen_background.dart';
 import 'package:assignment_taskmanager_module_20/ui/widgets/snack_bar_message.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class AddNewTaskScreen extends StatefulWidget {
   const AddNewTaskScreen({super.key});
@@ -89,33 +92,24 @@ class _AddNewTaskScreenState extends State<AddNewTaskScreen> {
   }
 
   Future<void> _addNewTask() async {
-    final newTaskController = TaskManagerInheritedwidget.of(
-      context,
-    )!.newTaskController;
+    final bool isSuccess = await context
+        .read<AddNewTaskController>()
+        .addNewTask(
+          _titleTEController.text.trim(),
+          _descriptionTEController.text.trim(),
+          "New",
+        );
 
-    _addNewTaskInProgress = true;
-    setState(() {});
-
-    Map<String, dynamic> requestBody = {
-      "title": _titleTEController.text.trim(),
-      "description": _descriptionTEController.text.trim(),
-      "status": "New",
-    };
-
-    final ApiResponse response = await ApiCaller.postRequest(
-      url: Urls.createTaskUrl,
-      body: requestBody,
-    );
-
-    _addNewTaskInProgress = false;
-    setState(() {});
-
-    if (response.isSuccess) {
+    if (isSuccess) {
       _clearTextField();
-      newTaskController.getNewTaskList();
+      context.read<NewTaskController>().getNewTaskList();
+      context.read<NewTaskController>().getStatusCount();
       showSnackBarMessage(context, "New task has been added");
     } else {
-      showSnackBarMessage(context, response.errorMessage!);
+      showSnackBarMessage(
+        context,
+        context.read<AddNewTaskController>().errorMessage!,
+      );
     }
   }
 

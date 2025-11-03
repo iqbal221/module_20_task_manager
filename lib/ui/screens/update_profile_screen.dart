@@ -1,15 +1,13 @@
-import 'dart:convert';
-
 import 'package:assignment_taskmanager_module_20/data/controllers/auth_controller.dart';
-import 'package:assignment_taskmanager_module_20/data/controllers/task_manager_inheritedwidget.dart';
+import 'package:assignment_taskmanager_module_20/data/controllers/update_profile_controller.dart';
 import 'package:assignment_taskmanager_module_20/data/models/user.model.dart';
 import 'package:assignment_taskmanager_module_20/ui/widgets/app_bar.dart';
 import 'package:assignment_taskmanager_module_20/ui/widgets/photo_picker_field.dart';
 import 'package:assignment_taskmanager_module_20/ui/widgets/screen_background.dart';
 import 'package:assignment_taskmanager_module_20/ui/widgets/snack_bar_message.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
 
 class UpdateProfileScreen extends StatefulWidget {
   const UpdateProfileScreen({super.key});
@@ -29,8 +27,6 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
   final GlobalKey<FormState> _formkey = GlobalKey<FormState>();
   final ImagePicker _imagePicker = ImagePicker();
   XFile? _selectedImage;
-
-  bool _updateProfileInProgress = false;
 
   @override
   void initState() {
@@ -128,15 +124,11 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
                     },
                   ),
                   SizedBox(height: 20),
-                  Visibility(
-                    visible: _updateProfileInProgress == false,
-                    replacement: Center(child: CircularProgressIndicator()),
-                    child: FilledButton(
-                      onPressed: () {
-                        _onTapUpdateButton();
-                      },
-                      child: Icon(Icons.arrow_circle_right_outlined, size: 20),
-                    ),
+                  FilledButton(
+                    onPressed: () {
+                      _onTapUpdateButton();
+                    },
+                    child: Icon(Icons.arrow_circle_right_outlined, size: 20),
                   ),
                 ],
               ),
@@ -154,23 +146,28 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
   }
 
   Future<void> _updateProfile() async {
-    final updateProfileController = TaskManagerInheritedwidget.of(
-      context,
-    )!.updateProfileController;
+    // final updateProfileController = TaskManagerInheritedwidget.of(
+    //   context,
+    // )!.updateProfileController;
 
-    final bool isSuccess = await updateProfileController.updateProfile(
-      _emailTEController.text,
-      _firstNameTEController.text.trim(),
-      _lastNameTEController.text.trim(),
-      _mobileTEController.text.trim(),
-      _passwordTEController.text,
-      _selectedImage,
-    );
+    final bool isSuccess = await context
+        .read<UpdateProfileController>()
+        .updateProfile(
+          _emailTEController.text,
+          _firstNameTEController.text.trim(),
+          _lastNameTEController.text.trim(),
+          _mobileTEController.text.trim(),
+          _passwordTEController.text,
+          _selectedImage,
+        );
 
     if (isSuccess) {
       showSnackBarMessage(context, "Profile update successfully");
     } else {
-      showSnackBarMessage(context, updateProfileController.errorMessage!);
+      showSnackBarMessage(
+        context,
+        context.read<UpdateProfileController>().errorMessage!,
+      );
     }
   }
 
